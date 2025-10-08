@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div id="messageList"></div>
+    <script>
+      const displayPosts = async () => {
+        const res = await fetch(
+          "https://jsonplaceholder.typicode.com/comments"
+        );
+        const data = await res.json();
+        data.forEach((post) => {
+          const list = document.querySelector("#messageList");
+          const row = document.createElement("tr");
+          row.id = post.id;
+          row.innerHTML = `
+                <td>${post.postId}</td>
+                <td>${post.id}</td>
+                <td>${post.name}</td>
+                <td>${post.email}</td>
+                <td contentEditable="true">${post.body}</td>
+            `;
+          list.appendChild(row);
+        });
+      };
+
+      const editPost = (target) => {
+        const id = target.id;
+        const message = target.querySelector("[contentEditable]");
+        fetch(`https://jsonplaceholder.typicode.com/comments/${id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ message: message.innerHTML }),
+        });
+      };
+
+      document.addEventListener("DOMContentLoaded", displayPosts);
+      document
+        .getElementById("messageList")
+        .addEventListener("focusout", (e) => {
+          editPost(e.target.parentElement);
+        });
+    </script>
+  </body>
+</html>
